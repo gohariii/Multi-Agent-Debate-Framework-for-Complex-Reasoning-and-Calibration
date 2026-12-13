@@ -21,6 +21,8 @@ import random
 import re
 
 import baseline as B
+from retrieve import retrieve_sources
+from sources import meaningful_terms, validate_source_citations
 
 MODELS = ["openai/gpt-oss-20b", "openai/gpt-oss-120b", "qwen/qwen3.8-27b"]
 SUMMARY_MODEL = "openai/gpt-oss-120b"
@@ -35,6 +37,20 @@ NO_EXAM_GUESSING = (
     "or from which answer 'fits the format' or is 'board-style'. Treat the case as a real patient, not a puzzle: "
     "never refer to 'the question', 'the prompt' or 'the question's clues', and do not treat the wording of the "
     "case or the choice of what is mentioned in it as a hint. "
+)
+
+SOURCE_COUNT = 4        # how many retrieved sources every doctor sees
+SOURCE_CHARS = 3000    # most relevant passage of each source shown to the doctors (lower it if Groq says 413/429)
+
+SOURCE_RULES = (
+    "\n\nSOURCE RULES (mandatory): a block of retrieved sources, identical for every doctor, is at the end of the "
+    "user message. Use only the source ids shown there and never invent one. For every statement that rests on a "
+    "source, add an entry to source_citations: {\"source_id\": \"S1\", \"quote\": \"<one sentence copied word for word "
+    "from that source>\"}. Do not paraphrase inside a quote. A statement that comes from your own medical knowledge "
+    "goes into own_knowledge as a short string. If no source supports a statement, do not cite one. A source never "
+    "overrides a specific fact of the case. Add source_citations (list) and own_knowledge (list) at the outermost "
+    "level of the JSON object, never inside a hypothesis. A quote is only checked for being present in the "
+    "source; that does not prove the claim is correct."
 )
 
 R1_SYS = (
@@ -170,7 +186,7 @@ def _fmt_r2(o):
     return (f"Discriminating facts: {o.get('discriminating_facts', '')}\n"
             f"Most decisive missing information: {o.get('decisive_information', '')}\n"
             f"Critique of colleagues: {o.get('critique_of_colleagues', '')}\n"
-            f"Ranking now:\n{_fmt_hyps(o)}\nWhat changed since round 1: {o.get('what_changed', '')}")
+            f"Ranking now:\n{_fmt_hyps(o)}\nWhat changed since round 1: {o.get('what_changed', '')}{_fmt_cit(o)}")
 
 
 def _fmt_aside(items):
@@ -180,22 +196,64 @@ def _fmt_aside(items):
     return "none"
 
 
-def _r2_prompt(case, own, others):
-    s = (f"{case}\n\n--- Your round-1 hypotheses ---\n{_fmt_hyps(own)}\n\n"
-         f"--- Anonymous colleagues' round-1 hypotheses ({len(others)} colleagues) ---")
-    for k, o in enumerate(others, 1):
-        s += f"\n\nColleague {k}:\n{_fmt_hyps(o)}"
+def _excerpt(text, terms, limit):
+    """The passage of `text` (<= limit chars) that mentions most of the case's terms."""
+    text = str(text or "")
+    if len(text) <= limit:
+        return text
+    sents = re.split(r"(?<=[.!?])\s+", text)
+    score = [sum(1 for t in terms if re.search(rf"\b{re.escape(t)}", x.lower())) for x in sents]
+    best, best_i, best_j = -1, 0, 1
+    for i in range(len(sents)):
+        j, size, sc = i, 0, 0
+        while j < len(sents) and size + len(sents[j]) + 1 <= limit:
+            size += len(sents[j]) + 1
+            sc += score[j]
+            j += 1
+        if j > i and sc > best:
+            best, best_i, best_j = sc, i, j
+    out = " ".join(sents[best_i:best_j])
+    return out[:limit] if out else text[:limit]
+
+
+def _sources_block(shown):
+    if shown is None:
+        return ""
+    if not shown:
+        return ("\n\n--- Retrieved sources ---\nNo relevant sources were retrieved for this case. "
+                "Do not invent source ids; put everything in own_knowledge.\n")
+    parts = [f"[{x['id']}] {x['title']}\nReference: {x.get('reference', '')}\nPassage:\n{x['excerpt']}" for x in shown]
+    return "\n\n--- Retrieved sources (identical for every doctor) ---\n" + "\n\n".join(parts) + "\n"
+
+
+def _fmt_cit(o):
+    cites = [f"{c.get('source_id', '')}: \"{c.get('quote', '')}\"" for c in (o.get("source_citations") or [])
+             if isinstance(c, dict)]
+    own = [str(x) for x in (o.get("own_knowledge") or [])]
+    if not cites and not own:
+        return ""
+    s = "\nBased on sources: " + ("; ".join(cites) if cites else "none")
+    if own:
+        s += "\nFrom own knowledge: " + "; ".join(own)
     return s
 
 
-def _r3_prompt(case, st, others):
-    s = f"{case}\n\n--- Your round-1 hypotheses ---\n{_fmt_hyps(st['r1'])}\n"
+def _r2_prompt(case, own, others, shown=None):
+    s = (f"{case}\n\n--- Your round-1 hypotheses ---\n{_fmt_hyps(own)}{_fmt_cit(own)}\n\n"
+         f"--- Anonymous colleagues' round-1 hypotheses ({len(others)} colleagues) ---")
+    for k, o in enumerate(others, 1):
+        s += f"\n\nColleague {k}:\n{_fmt_hyps(o)}{_fmt_cit(o)}"
+    return s + _sources_block(shown)
+
+
+def _r3_prompt(case, st, others, shown=None):
+    s = f"{case}\n\n--- Your round-1 hypotheses ---\n{_fmt_hyps(st['r1'])}{_fmt_cit(st['r1'])}\n"
     if st["r2"]:
         s += f"\n--- Your round-2 cross-examination ---\n{_fmt_r2(st['r2'])}\n"
     s += f"\n--- Anonymous colleagues' latest views ({len(others)} colleagues) ---"
     for k, o in enumerate(others, 1):
-        s += f"\n\nColleague {k}:\n{_fmt_r2(o) if 'discriminating_facts' in o else _fmt_hyps(o)}"
-    return s
+        s += f"\n\nColleague {k}:\n{_fmt_r2(o) if 'discriminating_facts' in o else _fmt_hyps(o) + _fmt_cit(o)}"
+    return s + _sources_block(shown)
 
 
 def _summary_prompt(case, steps):
@@ -216,9 +274,28 @@ def _summary_prompt(case, steps):
 
 
 # ---------- the consultation ----------
-def consult(case, cache, on_event=None):
+def consult(case, cache, on_event=None, use_sources=True):
     names = {m: f"Doctor {i + 1}" for i, m in enumerate(MODELS)}
     result = {"case": case, "models": list(MODELS), "config": {"stages": 3}, "steps": [], "summary": None}
+
+    # sources: ONE retrieval per case; every doctor gets the identical passages
+    shown, used = None, []
+    if use_sources:
+        found = retrieve_sources(case)
+        used = found[:SOURCE_COUNT]
+        terms = meaningful_terms(case)
+        shown = [{"id": x["id"], "title": x["title"], "reference": x.get("reference", ""),
+                  "excerpt": _excerpt(x["text"], terms, SOURCE_CHARS)} for x in used]
+        result["sources"] = found
+        result["config"]["sources_shown_to_models"] = [x["id"] for x in used]
+        if on_event:   # light-weight event so the viewer can list the sources right away
+            on_event({"stage": "sources", "doctor": "Sources", "model": "retrieval",
+                      "data": {"sources": [{k: x.get(k) for k in ("id", "title", "reference", "url", "content_type", "relevance")}
+                                           for x in found]}})
+    sysp = (lambda base: base + SOURCE_RULES) if use_sources else (lambda base: base)
+
+    def _check(o):
+        return validate_source_citations(o, used) if use_sources else o
 
     def emit(stage, m, data, label=None):
         step = {"stage": stage, "doctor": label or names[m], "model": m, "data": data}
@@ -229,8 +306,9 @@ def consult(case, cache, on_event=None):
     # round 1: alone, hypotheses only
     state = {}
     for m in MODELS:
-        o = _ask(m, R1_SYS, case, R1_KEYS, cache)
+        o = _ask(m, sysp(R1_SYS), case + _sources_block(shown), R1_KEYS, cache)
         if o:
+            o = _check(o)
             state[m] = {"r1": o, "r2": None, "r3": None}
             emit("round1", m, o)
     if len(state) < 2:
@@ -241,8 +319,9 @@ def consult(case, cache, on_event=None):
     for m in list(state):
         others = [state[k]["r1"] for k in state if k != m]
         random.Random(f"2-{m}-{len(case)}").shuffle(others)             # no fixed order, no names
-        o = _ask(m, R2_SYS, _r2_prompt(case, state[m]["r1"], others), R2_KEYS, cache)
+        o = _ask(m, sysp(R2_SYS), _r2_prompt(case, state[m]["r1"], others, shown), R2_KEYS, cache)
         if o:
+            o = _check(o)
             state[m]["r2"] = o
             emit("round2", m, o)
 
@@ -250,8 +329,9 @@ def consult(case, cache, on_event=None):
     for m in list(state):
         others = [state[k]["r2"] or state[k]["r1"] for k in state if k != m]
         random.Random(f"3-{m}-{len(case)}").shuffle(others)
-        o = _ask(m, R3_SYS, _r3_prompt(case, state[m], others), R3_KEYS, cache)
+        o = _ask(m, sysp(R3_SYS), _r3_prompt(case, state[m], others, shown), R3_KEYS, cache)
         if o:
+            o = _check(o)
             state[m]["r3"] = o
             emit("round3", m, o)
 

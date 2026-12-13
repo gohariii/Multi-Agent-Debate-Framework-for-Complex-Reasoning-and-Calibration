@@ -1,4 +1,4 @@
-"""Live Debate Show - local viewer for consult.py.
+"""Second-opinion viewer for consult.py (simple version).
 
 Run from the project folder (next to baseline.py and consult.py):
 
@@ -54,7 +54,7 @@ class H(BaseHTTPRequestHandler):
 
     def do_GET(self):
         if self.path == "/":
-            self._send(200, PAGE.replace("__DEMO__", "true" if DEMO else "false"), "text/html; charset=utf-8")
+            self._send(200, PAGE.replace("__DEMO__NOTE__", " (demo mode: replays a saved run)" if DEMO else "").replace("__DEMO__", "true" if DEMO else "false"), "text/html; charset=utf-8")
         elif self.path == "/saved":
             self._send(200, json.dumps(list_saved()), "application/json")
         elif self.path.startswith("/file/"):
@@ -115,150 +115,77 @@ class H(BaseHTTPRequestHandler):
 
 PAGE = r"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Live Debate Show</title>
+<title>Consilium AI Panel</title>
 <style>
-:root{--bg:#f6f5f1;--card:#fff;--ink:#1d1d1b;--mute:#6b6a64;--line:#e2e0d8;--accent:#2f5d8a;--flip:#c2410c;--ok:#2f7d4f;
---c0:#2f5d8a;--c1:#8a4f9e;--c2:#2f7d4f;--c3:#b7791f;--c4:#a33a3a;--c5:#4b5563}
-@media(prefers-color-scheme:dark){:root{--bg:#161614;--card:#1f1f1c;--ink:#ecebe5;--mute:#9a988f;--line:#34332e;--accent:#7fb0e0;--flip:#fb923c;--ok:#6cc08b;
---c0:#7fb0e0;--c1:#c79be0;--c2:#6cc08b;--c3:#e6b45a;--c4:#e58585;--c5:#9ca3af}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,Segoe UI,Roboto,sans-serif}
-.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 80px}
-h1{font-size:22px;margin:0 0 4px}.sub{color:var(--mute);margin-bottom:16px}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
-textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--bg);color:var(--ink);font:inherit;resize:vertical}
-button,select{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:7px 12px;cursor:pointer}
-button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}button:disabled{opacity:.5;cursor:default}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}.grow{flex:1}
-.tracker{width:100%;border-collapse:collapse}.tracker th,.tracker td{padding:6px 8px;text-align:left;border-bottom:1px solid var(--line);font-size:13.5px}
-.tracker th{color:var(--mute);font-weight:600}.chip{display:inline-block;padding:2px 9px;border-radius:99px;border:1px solid currentColor;font-size:12.5px;white-space:nowrap}
-.flip{outline:2px solid var(--flip);outline-offset:1px}.flipmark{color:var(--flip);font-weight:700;margin-left:4px}
-.stage{margin:22px 0 8px;font-weight:700;font-size:17px;border-bottom:2px solid var(--line);padding-bottom:4px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
-.dr{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;animation:in .35s ease}
-@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-.dr h3{margin:0 0 2px;font-size:15px}.model{color:var(--mute);font-size:12px;margin-bottom:8px}
-.lbl{font-weight:600;font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;margin:9px 0 2px}
-.hyp{border-left:3px solid var(--line);padding:2px 0 2px 8px;margin:6px 0}.hyp b{display:block}
-.for{color:var(--ok)}.ag{color:var(--flip)}.small{font-size:13.5px}
-.wait{color:var(--mute);font-style:italic;padding:10px}
-.dots::after{content:"";animation:d 1.2s steps(4) infinite}@keyframes d{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
-ul{margin:4px 0 4px 18px;padding:0}.err{color:#b91c1c;font-weight:600}
-.case{white-space:pre-wrap;font-size:14px}
+body{margin:0;background:#fafaf8;color:#1f1f1c;font:16px/1.6 system-ui,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:800px;margin:0 auto;padding:22px 16px 80px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:18px;margin:30px 0 8px;padding-bottom:4px;border-bottom:2px solid #e6e4dc}
+textarea{width:100%;height:90px;border:1px solid #d8d6cc;border-radius:8px;padding:10px;font:inherit;box-sizing:border-box}
+button,select{font:inherit;font-size:14px;border:1px solid #d8d6cc;background:#fff;border-radius:8px;padding:6px 12px;cursor:pointer}
+button.go{background:#2f5d8a;color:#fff;border-color:#2f5d8a}button:disabled{opacity:.45}
+.row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.grow{flex:1}
+.box{background:#fff;border:1px solid #e6e4dc;border-radius:10px;padding:12px;white-space:pre-wrap}
+.doc{border-left:4px solid #9aa;padding:2px 12px;margin:12px 0}.m{color:#6f6e68;font-size:14px}
+.cite{font-size:13px;color:#1d3b5c;background:#eaf1fb;padding:4px 8px;margin:4px 0;border-radius:4px}
+.src{margin:8px 0}.err{color:#b42318;font-weight:600}.wait{color:#6f6e68;font-style:italic}
+p{margin:6px 0}
 </style></head><body><div class="wrap">
-<h1>Live Debate Show</h1><div class="sub">Three physicians, three blind rounds, one neutral note-taker.</div>
-
-<div class="panel">
-  <textarea id="case" placeholder="Paste a clinical case with the question at the end..."></textarea>
-  <div class="row">
-    <button class="primary" id="go">Start live debate</button>
-    <span class="sub" id="demoNote" style="margin:0"></span>
-    <span class="grow"></span>
-    <select id="saved"><option value="">Replay a saved debate...</option></select>
-    <label class="small"><button onclick="document.getElementById('f').click()">Load JSON file</button></label>
-    <input type="file" id="f" accept=".json" hidden>
-  </div>
-  <div class="row" id="ctrl" hidden>
-    <button id="prev">&larr; Back</button><button id="next">Next &rarr;</button>
-    <button id="play">Play</button><button id="all">Show all</button>
-    <span class="small" id="pos"></span>
-  </div>
-</div>
-
-<div class="panel" id="caseBox" hidden><div class="lbl">Case</div><div class="case" id="caseText"></div></div>
-<div class="panel" id="trackBox" hidden><div class="lbl">Who leads, by round (orange = changed position)</div>
-<table class="tracker" id="tracker"></table></div>
-<div id="out"></div>
-<div id="status" class="wait" hidden></div>
-</div>
-<script>
+<h1>Consilium AI Panel</h1>
+<div class="m">Write the case and the question, then start.__DEMO__NOTE__</div>
+<textarea id="case" placeholder="Case + question..."></textarea>
+<div class="row"><button class="go" id="go">Start</button><span class="grow"></span>
+<select id="saved"><option value="">Open a saved run...</option></select></div>
+<div id="out"></div><div id="status" class="wait"></div>
+</div><script>
 const DEMO=__DEMO__;
 const $=id=>document.getElementById(id);
-const STAGES=[["round1","Round 1 · Independent opinions"],["round2","Round 2 · Blind cross-examination"],["round3","Round 3 · Commitment"],["summary","Note-taker summary"]];
-let steps=[], shown=0, live=false, timer=null, mode="replay";
 const esc=s=>String(s??"").replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
-const COLORS={};let nc=0;
-function label(t){return String(t||"?").split(/\s[–—-]\s|[:;(,]/)[0].trim()}
-function color(l){const k=l.toLowerCase().split(/\s+/)[0];if(!(k in COLORS))COLORS[k]="var(--c"+(nc++%6)+")";return COLORS[k]}
-function lead(st){const d=st.data||{};if(st.stage==="round3")return label(d.leading_answer);
-  const h=(d.hypotheses||[])[0];return h?label(h.answer):null}
-function chip(l){return `<span class="chip" style="color:${color(l)}">${esc(l)}</span>`}
-function listify(v){if(Array.isArray(v))return v.length?"<ul>"+v.map(x=>"<li>"+esc(typeof x==="object"?Object.values(x).join(" — "):x)+"</li>").join("")+"</ul>":"<i>none</i>";return esc(v||"—")}
-function field(name,v,cls){return v===undefined||v===""?"":`<div class="lbl">${name}</div><div class="small ${cls||""}">${typeof v==="string"?esc(v):listify(v)}</div>`}
-function hyps(hs){return (hs||[]).map((h,i)=>`<div class="hyp"><b>${i+1}. ${esc(h.answer)}</b>
- <div class="small for">+ ${esc(h.for)}</div><div class="small ag">− ${esc(h.against)}</div></div>`).join("")}
-function body(st){const d=st.data||{};
- if(st.stage==="round1")return hyps(d.hypotheses)+field("Not explained by top pick",d.unexplained_by_top)+field("Would change my mind",d.would_change_if);
- if(st.stage==="round2")return field("Most discriminating facts",d.discriminating_facts)+field("Decisive missing information",d.decisive_information)+
-   field("Critique of colleagues",d.critique_of_colleagues)+`<div class="lbl">Re-ranked</div>`+hyps(d.hypotheses)+field("What changed",d.what_changed);
- if(st.stage==="round3")return `<div class="lbl">Leading answer</div><div>${chip(label(d.leading_answer))} <span class="small">${esc(d.leading_answer)}</span></div>`+
-   field("Changed since round 1",d.changed_since_round1)+field("New argument",d.new_argument)+field("Not settled",d.not_settled)+
-   field("Points set aside",(d.points_set_aside||[]).map(p=>p.point+" — because: "+p.why))+field("Answer settled?",String(d.answer_settled))+field("Reason",d.reason);
- return "";}
-function summaryHtml(st){const d=st.data||{};
- return `<div class="dr" style="grid-column:1/-1"><h3>Note-taker</h3><div class="model">${esc(st.model)}</div>`+
-  field("Agreed",d.agreed)+field("Disagreed",d.disagreed)+field("Flagged but dismissed",d.flagged_but_dismissed)+
-  field("What would make all of them wrong",d.what_would_make_all_wrong)+field("Check yourself",d.check_yourself)+field("Bottom line",d.bottom_line)+`</div>`}
+const STOP=new Set("a an and are as at be been but by for from had has have he her his how in into is it its of on or our she that the their them there these they this those to was we were what when where which who why with you your patient case present presents presented history year years old male female man woman show shows reported".split(" "));
+function words(t){const seen=new Set(),o=[];for(const w of (String(t).toLowerCase().match(/[a-z][a-z0-9-]{2,}/g)||[])){if(STOP.has(w)||seen.has(w))continue;seen.add(w);o.push(w)}return o.slice(0,12)}
+let steps=[],sources=[],caseText="";
+const cites=d=>(d.source_citations||[]).map(c=>`<div class="cite"><b>${esc(c.source_id)}</b> “${esc(c.quote)}”</div>`).join("");
+const hyp=d=>(d.hypotheses||[]).map(h=>`<p><b>${esc(h.answer)}</b>: for: ${esc(h.for)}. Against: ${esc(h.against)}</p>`).join("");
+const R={
+ round1:d=>hyp(d)+`<p class="m">Not explained by the top answer: ${esc(d.unexplained_by_top)}</p>`+cites(d),
+ round2:d=>`<p>${esc(d.critique_of_colleagues)}</p><p class="m">Missing fact that would decide: ${esc(d.decisive_information)}</p>`+cites(d),
+ round3:d=>`<p><b>${esc(d.leading_answer)}</b></p><p>${esc(d.reason)}</p><p class="m">Not settled: ${esc(d.not_settled)}</p>`+cites(d)};
+const TITLES={round1:"Round 1: each doctor alone, top possibilities",round2:"Round 2: they read each other (no names)",round3:"Round 3: final answer"};
+const li=a=>(a||[]).map(x=>`<li>${esc(x)}</li>`).join("");
 function render(){
-  const out=$("out");out.innerHTML="";const vis=steps.slice(0,shown);
-  for(const [key,title] of STAGES){const ss=vis.filter(s=>s.stage===key);if(!ss.length)continue;
-    out.insertAdjacentHTML("beforeend",`<div class="stage">${title}</div><div class="grid" id="g_${key}"></div>`);
-    const g=$("g_"+key);
-    for(const s of ss){g.insertAdjacentHTML("beforeend",key==="summary"?summaryHtml(s):
-      `<div class="dr"><h3>${esc(s.doctor)}</h3><div class="model">${esc(s.model)}</div>${body(s)}</div>`)}}
-  // tracker
-  const docs=[...new Set(vis.filter(s=>s.stage!=="summary").map(s=>s.doctor))];
-  $("trackBox").hidden=!docs.length;
-  let h="<tr><th></th><th>Round 1</th><th>Round 2</th><th>Round 3</th></tr>";
-  for(const d of docs){let prev=null;h+=`<tr><td><b>${esc(d)}</b></td>`;
-    for(const r of ["round1","round2","round3"]){const s=vis.find(x=>x.doctor===d&&x.stage===r);
-      if(!s){h+="<td>—</td>";continue}const l=lead(s)||"?";
-      const fl=prev&&prev.toLowerCase().split(/\s+/)[0]!==l.toLowerCase().split(/\s+/)[0];
-      h+=`<td><span class="${fl?"flip":""}">${chip(l)}</span>${fl?'<span class="flipmark">changed</span>':""}</td>`;prev=l}
-    h+="</tr>"}
-  $("tracker").innerHTML=h;
-  const total=steps.length;$("pos").textContent=live?`${shown} steps received`:`step ${shown} / ${total}`;
-  $("prev").disabled=live||shown<=0;$("next").disabled=live||shown>=total;
-  window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"});
-}
-function expectNext(){ // what the viewer is waiting for
-  const n=steps.length,docs=["Doctor 1","Doctor 2","Doctor 3"];
-  if(n<9){const r=Math.floor(n/3)+1;return `Round ${r}: waiting for ${docs[n%3]} (each doctor works separately)`}
-  return n===9?"Note-taker is writing the summary":"Finishing";}
-function load(data){stop();live=false;steps=data.steps||[];shown=0;
-  $("caseText").textContent=data.case||"";$("caseBox").hidden=false;$("ctrl").hidden=false;$("status").hidden=true;
-  if(data.case)$("case").value=data.case;render();}
-function stop(){if(timer){clearInterval(timer);timer=null;$("play").textContent="Play"}}
-$("next").onclick=()=>{if(shown<steps.length){shown++;render()}};
-$("prev").onclick=()=>{if(shown>0){shown--;render()}};
-$("all").onclick=()=>{stop();shown=steps.length;render()};
-$("play").onclick=()=>{if(timer){stop();return}if(shown>=steps.length)shown=0;$("play").textContent="Pause";
-  timer=setInterval(()=>{if(shown>=steps.length){stop();return}shown++;render()},2200);};
-$("f").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
-  r.onload=()=>{try{load(JSON.parse(r.result))}catch(x){alert("Not a valid consult JSON")}};r.readAsText(f);};
-$("saved").onchange=async e=>{if(!e.target.value)return;load(await (await fetch("/file/"+e.target.value)).json())};
+ let h=`<h2>1. Case</h2><div class="box">${esc(caseText)}</div>`;
+ if(sources.length||steps.length){
+  h+=`<h2>2. Search</h2><p class="m">Key words from the case: ${esc(words(caseText).join(", "))}</p>`;
+  h+=sources.slice(0,4).map(s=>`<div class="src"><b>${esc(s.id)}</b> ${esc(s.title)}<div class="m">${esc(s.source||"")} ${esc(s.url||"")}</div></div>`).join("")||`<p class="m">No articles found.</p>`}
+ for(const r of ["round1","round2","round3"]){const ss=steps.filter(s=>s.stage===r);if(!ss.length)continue;
+  h+=`<h2>${TITLES[r]}</h2>`+ss.map(s=>`<div class="doc"><b>${esc(s.doctor)}</b>${R[r](s.data||{})}</div>`).join("")}
+ const sm=steps.find(s=>s.stage==="summary");
+ if(sm){const S=sm.data||{};
+  h+=`<h2>Summary</h2><b>They agree on</b><ul>${li(S.agreed)}</ul><b>They disagree on</b><ul>${li(S.disagreed)}</ul>
+  <b>What would make all of them wrong</b><p>${esc(S.what_would_make_all_wrong)}</p>
+  <p class="m">Full agreement is not proof they are right. Check the points above yourself.</p>`}
+ $("out").innerHTML=h}
+function load(d){steps=d.steps||[];sources=d.sources||[];caseText=d.case||"";$("case").value=caseText;$("status").textContent="";render()}
+$("saved").onchange=async e=>{if(e.target.value)load(await (await fetch("/file/"+e.target.value)).json())};
 fetch("/saved").then(r=>r.json()).then(l=>{for(const n of l)$("saved").insertAdjacentHTML("beforeend",`<option>${n}</option>`)});
-if(DEMO)$("demoNote").textContent="Demo mode: replays last_consult.json slowly, no API calls.";
+const NEXT=n=>n<9?`Round ${Math.floor(n/3)+1}: waiting for Doctor ${n%3+1}`:n===9?"Writing the summary":"Finishing";
 $("go").onclick=async()=>{
-  const c=$("case").value.trim();if(!c){alert("Write a case first");return}
-  stop();steps=[];shown=0;live=true;$("go").disabled=true;$("ctrl").hidden=true;
-  $("caseText").textContent=c;$("caseBox").hidden=false;$("out").innerHTML="";render();
-  $("status").hidden=false;$("status").innerHTML=`<span class="dots">${expectNext()}</span>`;
-  try{
-    const res=await fetch("/run",{method:"POST",body:JSON.stringify({case:c})});
-    if(!res.ok){throw new Error(await res.text())}
-    const rd=res.body.getReader(),dec=new TextDecoder();let buf="";
-    for(;;){const {done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});
-      let i;while((i=buf.indexOf("\n\n"))>=0){const ev=buf.slice(0,i);buf=buf.slice(i+2);
-        const m=/event: (\w+)\ndata: (.*)/s.exec(ev);if(!m)continue;const p=JSON.parse(m[2]);
-        if(m[1]==="step"){steps.push(p);shown=steps.length;render();$("status").innerHTML=`<span class="dots">${expectNext()}</span>`}
-        else if(m[1]==="error"){$("status").innerHTML=`<span class="err">${esc(p.message)}</span>`}
-        else{$("status").hidden=true}}}
-  }catch(e){$("status").hidden=false;$("status").innerHTML=`<span class="err">${esc(e.message)}</span>`}
-  live=false;$("go").disabled=false;$("ctrl").hidden=false;render();
-};
+ const c=$("case").value.trim();if(!c){alert("Write a case first");return}
+ steps=[];sources=[];caseText=c;$("go").disabled=true;render();$("status").textContent="Searching for articles...";
+ try{
+  const res=await fetch("/run",{method:"POST",body:JSON.stringify({case:c})});
+  if(!res.ok)throw new Error(await res.text());
+  const rd=res.body.getReader(),dec=new TextDecoder();let buf="";
+  for(;;){const {done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});
+   let i;while((i=buf.indexOf("\n\n"))>=0){const ev=buf.slice(0,i);buf=buf.slice(i+2);
+    const m=/event: (\w+)\ndata: (.*)/s.exec(ev);if(!m)continue;const p=JSON.parse(m[2]);
+    if(m[1]==="step"&&p.stage==="sources"){sources=p.data.sources||[];render();$("status").textContent=(Math.min(sources.length,4)||"No")+" articles found. Round 1: waiting for Doctor 1"}
+    else if(m[1]==="step"){steps.push(p);render();$("status").textContent=NEXT(steps.length)}
+    else if(m[1]==="error"){$("status").innerHTML=`<span class="err">${esc(p.message)}</span>`}
+    else{$("status").textContent=""}}}
+ }catch(e){$("status").innerHTML=`<span class="err">${esc(e.message)}</span>`}
+ $("go").disabled=false};
 </script></body></html>
 """
-
 if __name__ == "__main__":
     srv = ThreadingHTTPServer(("127.0.0.1", PORT), H)
     url = f"http://127.0.0.1:{PORT}"
