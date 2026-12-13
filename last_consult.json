@@ -1,0 +1,301 @@
+{
+ "case": "A 48-year-old woman presents with a lump in her neck for 2 weeks. On examination there is a fixed, immobile, non-tender thyroid nodule. Ultrasound shows a 2 cm hypoechoic nodule. Fine needle biopsy cytology raises suspicion of neoplasia. A CT scan is planned to look for lesions in the bones and lungs, and radioiodine therapy is planned after near-total thyroidectomy. What is the most likely tumor type and its most likely initial route or site of metastasis?",
+ "models": [
+  "openai/gpt-oss-20b",
+  "openai/gpt-oss-120b",
+  "qwen/qwen3.8-27b"
+ ],
+ "config": {
+  "stages": 3
+ },
+ "steps": [
+  {
+   "stage": "round1",
+   "doctor": "Doctor 1",
+   "model": "openai/gpt-oss-20b",
+   "data": {
+    "hypotheses": [
+     {
+      "answer": "Papillary carcinoma",
+      "for": "48‑year‑old woman, female predominance; hypoechoic thyroid nodule on ultrasound (typical of papillary); cytology suspicious for neoplasia; planned near‑total thyroidectomy followed by radioiodine therapy (standard for differentiated thyroid cancers); fixed, immobile nodule (papillary can be fixed due to lymphatic spread).",
+      "against": "CT scan is being performed to look for bone and lung metastases, which is less common as an initial site for papillary carcinoma (it usually spreads first to cervical lymph nodes). The CT may be routine staging rather than evidence of early distant spread."
+     },
+     {
+      "answer": "Follicular carcinoma",
+      "for": "Follicular carcinoma is iodine‑avid and treated with near‑total thyroidectomy plus radioiodine; it commonly metastasizes to bone and lung, which aligns with the planned CT scan for these sites; female, middle‑aged patient fits the epidemiology.",
+      "against": "Follicular carcinoma typically appears isoechoic or slightly hypoechoic on ultrasound, not strongly hypoechoic; cytology alone cannot reliably diagnose follicular carcinoma (requires histologic capsular/vascular invasion); the nodule is fixed and immobile, which is more characteristic of papillary carcinoma."
+     },
+     {
+      "answer": "Medullary carcinoma",
+      "for": "Occurs in middle‑aged women; can present as a fixed thyroid nodule; cytology may raise suspicion of neoplasia.",
+      "against": "Medullary carcinoma is not iodine‑avid, so radioiodine therapy would not be planned; it usually spreads to regional lymph nodes and distant sites later; cytology would typically show amyloid or calcitonin‑positive cells, which are not mentioned."
+     }
+    ],
+    "unexplained_by_top": "The planned CT scan to evaluate bone and lung metastases is not fully explained by papillary carcinoma, which usually metastasizes first to cervical lymph nodes rather than distant sites.",
+    "would_change_if": "If the CT scan demonstrates bone or lung lesions, the diagnosis would shift toward follicular carcinoma; if cytology shows amyloid or calcitonin positivity, medullary carcinoma would become more likely; if the ultrasound shows an isoechoic rather than hypoechoic nodule, follicular carcinoma would be favored."
+   }
+  },
+  {
+   "stage": "round1",
+   "doctor": "Doctor 2",
+   "model": "openai/gpt-oss-120b",
+   "data": {
+    "hypotheses": [
+     {
+      "answer": "Follicular thyroid carcinoma – hematogenous spread to bone and lung",
+      "for": "Fixed, immobile thyroid nodule; hypoechoic 2 cm nodule; cytology suspicious for neoplasia; planning of near‑total thyroidectomy with radioiodine (effective for differentiated cancers); CT ordered to evaluate bone and lung (common sites of hematogenous metastasis in follicular carcinoma).",
+      "against": "Follicular carcinoma often presents as a well‑encapsulated nodule; fixation could suggest invasion but is not typical; no mention of capsular or vascular invasion on cytology, which is needed for definitive diagnosis."
+     },
+     {
+      "answer": "Papillary thyroid carcinoma – lymphatic spread to cervical lymph nodes",
+      "for": "Most common thyroid cancer in women of this age; hypoechoic nodule; cytology suspicious for neoplasia; radioiodine therapy appropriate for differentiated tumors.",
+      "against": "Papillary carcinoma typically spreads first to regional lymph nodes, not to bone/lung; CT scan focused on bone and lung is less consistent with its usual metastatic pattern; the nodule is described as fixed/immobile, whereas papillary lesions are often mobile."
+     },
+     {
+      "answer": "Medullary thyroid carcinoma – lymphatic and occasional hematogenous spread",
+      "for": "Can present as a solitary thyroid nodule; may be considered in a 48‑year‑old woman; radioiodine therapy sometimes considered (though less effective).",
+      "against": "Medullary carcinoma does not take up radioiodine well, making radioiodine therapy unlikely; typical work‑up includes serum calcitonin and CEA, which are not mentioned; metastatic pattern usually involves cervical nodes, liver, lung rather than bone; the case description fits differentiated (papillary/foll­ular) carcinoma better."
+     }
+    ],
+    "unexplained_by_top": "none",
+    "would_change_if": "Finding elevated serum calcitonin or a RET mutation would favor medullary carcinoma; presence of cervical lymphadenopathy or psammoma bodies on cytology would favor papillary carcinoma; demonstration of capsular/vascular invasion on pathology would confirm follicular carcinoma."
+   }
+  },
+  {
+   "stage": "round1",
+   "doctor": "Doctor 3",
+   "model": "qwen/qwen3.8-27b",
+   "data": {
+    "hypotheses": [
+     {
+      "answer": "Papillary thyroid carcinoma",
+      "for": "The patient is a 48-year-old woman, the demographic with the highest incidence of thyroid cancer. The nodule is described as fixed and immobile, which is a classic clinical sign of papillary thyroid carcinoma due to its tendency to invade surrounding tissues and cause fibrosis. The planned radioiodine therapy is the standard adjuvant treatment for differentiated thyroid cancers, particularly papillary, to ablate residual tissue and treat metastases.",
+      "against": "The prompt mentions a CT scan for bone and lung lesions. While papillary carcinoma can metastasize to lungs, bone metastasis is less common as an initial presentation compared to follicular carcinoma. However, the fixed nature of the nodule strongly favors papillary over follicular, which is typically softer and less invasive locally."
+     },
+     {
+      "answer": "Follicular thyroid carcinoma",
+      "for": "The planning of a CT scan specifically to look for bone and lung lesions aligns with the hematogenous spread pattern of follicular carcinoma, which has a higher propensity for distant metastasis to bones and lungs compared to papillary carcinoma. The nodule is hypoechoic, which can be seen in follicular carcinoma.",
+      "against": "The nodule is described as 'fixed' and 'immobile'. Follicular carcinomas are typically encapsulated and less likely to be fixed to surrounding structures unless very advanced. Papillary carcinomas are more commonly associated with local invasion and fixation. Additionally, papillary is significantly more common than follicular."
+     },
+     {
+      "answer": "Medullary thyroid carcinoma",
+      "for": "It is a thyroid neoplasm that can present as a nodule. It does not take up radioiodine, but the prompt says radioiodine is planned, which might be a distractor or a mistake in the clinical plan if this were the diagnosis. However, the question asks for the *most likely* type, and medullary is less common than papillary or follicular.",
+      "against": "Medullary carcinoma does not concentrate radioiodine, so planning radioiodine therapy would be clinically inappropriate and ineffective. The nodule being fixed is possible but less specific. The demographic and the specific plan for radioiodine strongly point away from medullary carcinoma."
+     }
+    ],
+    "unexplained_by_top": "The specific emphasis on CT for bone and lung lesions is more characteristic of follicular carcinoma's hematogenous spread, whereas papillary carcinoma primarily spreads via lymphatics to cervical nodes. However, the physical exam finding of a 'fixed' nodule is a strong indicator of papillary carcinoma's local invasiveness, which outweighs the imaging plan in determining the most likely histology in a general context.",
+    "would_change_if": "If the nodule were described as soft, mobile, and encapsulated, or if there was a family history of MEN2 syndrome, the ranking would shift toward Follicular or Medullary carcinoma, respectively. If the cytology specifically mentioned amyloid or calcitonin positivity, Medullary would become the top hypothesis."
+   }
+  },
+  {
+   "stage": "round2",
+   "doctor": "Doctor 1",
+   "model": "openai/gpt-oss-20b",
+   "data": {
+    "discriminating_facts": "The fixed, immobile nature of the nodule on physical exam is the most discriminating finding – papillary carcinoma is the only common thyroid cancer that tends to invade surrounding tissue and become fixed, whereas follicular carcinoma usually remains mobile and encapsulated.  The planned CT for bone and lung is less discriminating because it is a routine staging study for any differentiated thyroid cancer.",
+    "decisive_information": "Demonstration of cervical lymph node metastasis (either on imaging or on pathology) would definitively point to papillary carcinoma as the primary tumor type and its initial metastatic route.",
+    "critique_of_colleagues": "Colleague 1 – Strongest point: correctly links the planned bone/lung CT and radioiodine therapy to follicular carcinoma’s hematogenous spread.  Weakest point: overstates fixation as evidence for follicular and ignores that papillary carcinoma can also become fixed; also relies on cytology alone to support follicular, which is not diagnostic.  Colleague 2 – Strongest point: accurately notes that papillary carcinoma is the most common thyroid cancer in a 48‑year‑old woman and that fixation suggests local invasion.  Weakest point: dismisses the bone/lung CT as irrelevant and underestimates routine staging; also underplays the significance of the CT plan for distinguishing follicular from papillary.  Both colleagues focus too heavily on one aspect (metastatic pattern or local invasion) and neglect the full clinical picture.",
+    "hypotheses": [
+     {
+      "answer": "Papillary carcinoma",
+      "for": "48‑year‑old female, fixed immobile nodule, hypoechoic on ultrasound, cytology suspicious for neoplasia, near‑total thyroidectomy followed by radioiodine – all classic for papillary carcinoma.",
+      "against": "CT scan for bone and lung metastases is less typical for papillary carcinoma’s initial spread (usually cervical lymph nodes), but this may simply be routine staging."
+     },
+     {
+      "answer": "Follicular carcinoma",
+      "for": "Bone and lung metastases are the classic initial sites for follicular carcinoma; radioiodine therapy is indicated; female gender fits epidemiology.",
+      "against": "The nodule is fixed and immobile, which is atypical for follicular carcinoma that usually remains mobile and encapsulated; cytology cannot diagnose follicular carcinoma (requires capsular/vascular invasion on histology); hypoechoic appearance is less characteristic."
+     },
+     {
+      "answer": "Medullary carcinoma",
+      "for": "Can present as a solitary thyroid nodule in a middle‑aged woman.",
+      "against": "Medullary carcinoma does not concentrate radioiodine, making the planned radioiodine therapy inappropriate; it usually spreads to cervical nodes, liver, and lung rather than bone; cytology would typically reveal amyloid or calcitonin‑positive cells, none of which are mentioned."
+     }
+    ],
+    "what_changed": "nothing"
+   }
+  },
+  {
+   "stage": "round2",
+   "doctor": "Doctor 2",
+   "model": "openai/gpt-oss-120b",
+   "data": {
+    "discriminating_facts": "The work‑up specifically includes a CT scan to evaluate bone and lung lesions, which is the typical staging focus for tumors that spread hematogenously (follicular carcinoma) rather than the cervical lymph‑node imaging usually performed for papillary carcinoma.",
+    "decisive_information": "Demonstration of distant metastases in bone or lung on imaging (or histologic proof of capsular/vascular invasion) would confirm a follicular carcinoma, whereas isolated cervical lymph‑node metastases would favor papillary carcinoma.",
+    "critique_of_colleagues": "Colleague 1 showed good awareness of the epidemiology of thyroid cancer and correctly identified papillary carcinoma as the most common tumor, but they allowed prevalence to outweigh the specific staging clue (CT for bone/lung) and mischaracterized fixation as a hallmark of papillary disease. Their argument would have been stronger had they weighted the imaging plan more heavily.\nColleague 2 also recognized the relevance of the CT scan for distant sites, which is a solid point, yet they still placed papillary carcinoma first, reflecting a bias toward frequency over the concrete metastatic pattern suggested by the case. Their discussion of fixation as a feature of papillary carcinoma is inaccurate, and they did not sufficiently challenge the implication of hematogenous spread.",
+    "hypotheses": [
+     {
+      "answer": "Follicular thyroid carcinoma – hematogenous spread to bone and lung",
+      "for": "Fixed, immobile nodule suggests invasive growth; hypoechoic 2 cm nodule; FNA suspicious for neoplasia; near‑total thyroidectomy with radioiodine is standard for differentiated cancers; CT ordered specifically to look for bone and lung lesions, the classic sites of hematogenous metastasis from follicular carcinoma.",
+      "against": "Follicular carcinoma often presents as a well‑encapsulated nodule and fixation is less typical early on; cytology alone cannot confirm follicular carcinoma without capsular/vascular invasion on histology."
+     },
+     {
+      "answer": "Papillary thyroid carcinoma – lymphatic spread to cervical lymph nodes",
+      "for": "Most common thyroid cancer in women of this age; hypoechoic nodule; differentiated tumor amenable to radioiodine; fixation can occur with local invasion.",
+      "against": "Papillary carcinoma usually spreads first to regional lymph nodes, not to bone or lung; the CT scan focus on distant sites is inconsistent with its typical metastatic pattern; fixation is not a classic early feature of papillary carcinoma."
+     },
+     {
+      "answer": "Medullary thyroid carcinoma – lymphatic and occasional hematogenous spread (often to cervical nodes, liver, lung)",
+      "for": "Can present as a solitary thyroid nodule in a middle‑aged woman; neoplastic cells on FNA.",
+      "against": "Medullary tumors are not iodine‑avid, making planned radioiodine therapy unlikely; they typically require calcitonin/CEA testing, which is absent; metastatic pattern does not prioritize bone, and the case aligns better with differentiated (papillary/foll­ular) cancers."
+     }
+    ],
+    "what_changed": "nothing"
+   }
+  },
+  {
+   "stage": "round2",
+   "doctor": "Doctor 3",
+   "model": "qwen/qwen3.8-27b",
+   "data": {
+    "discriminating_facts": "The most discriminating facts are the planned radioiodine therapy (indicating a differentiated, iodine-avid tumor) and the specific staging strategy (CT for bone and lungs vs. cervical nodes). The 'fixed' nature of the nodule is a strong local sign of invasion, which is more characteristic of papillary carcinoma's tendency for extrathyroidal extension and fibrosis, whereas follicular carcinoma is typically encapsulated and mobile until very advanced. However, the metastatic pattern is the key differentiator: Papillary spreads via lymphatics to cervical nodes, while Follicular spreads hematogenously to lungs and bones.",
+    "decisive_information": "The presence or absence of cervical lymphadenopathy on physical exam or ultrasound. If cervical nodes are enlarged, it strongly favors Papillary. If the neck is clear of nodes but distant sites (lung/bone) are the concern, it favors Follicular. Additionally, the ability to diagnose the specific subtype via FNA: FNA can diagnose Papillary (nuclear features) but cannot diagnose Follicular (requires architecture/invasion), making a 'suspicious for neoplasia' result that leads to a plan for RAI and distant staging ambiguous but clinically pointing toward the most common entity (Papillary) unless the 'fixed' nature is interpreted as vascular invasion (rare for FNA to detect).",
+    "critique_of_colleagues": "Colleague 1's strongest point is correctly identifying that the CT scan for bone/lung aligns with Follicular carcinoma's hematogenous spread. Their weakest point is accepting 'fixed, immobile' as a feature of Follicular carcinoma; Follicular carcinomas are typically well-encapsulated and mobile, whereas fixation suggests the local invasion and fibrosis typical of Papillary carcinoma. Colleague 2's strongest point is correctly linking the 'fixed' nodule to Papillary carcinoma's local invasiveness and noting that FNA can diagnose Papillary but not Follicular. Their weakest point is dismissing the CT scan for bone/lung as merely 'routine staging' without acknowledging that this specific pattern is the hallmark of Follicular carcinoma, whereas Papillary staging would prioritize cervical nodes. Both colleagues fail to adequately weigh the conflict between the local exam (fixed -> Papillary) and the distant staging plan (bone/lung -> Follicular).",
+    "hypotheses": [
+     {
+      "answer": "Papillary thyroid carcinoma",
+      "for": "Most common thyroid cancer in a 48-year-old woman. The nodule is 'fixed and immobile,' which is a classic sign of Papillary carcinoma due to its tendency for extrathyroidal extension and desmoplastic reaction/fibrosis. FNA cytology can raise suspicion for neoplasia (and often diagnose Papillary specifically). Radioiodine therapy is standard adjuvant treatment.",
+      "against": "The planned CT scan specifically targets bones and lungs. Papillary carcinoma primarily metastasizes to cervical lymph nodes. While lung metastases can occur (especially in tall cell variants or advanced disease), bone metastases are less common as an initial presentation compared to Follicular. The staging plan is atypical for a standard Papillary case."
+     },
+     {
+      "answer": "Follicular thyroid carcinoma",
+      "for": "The planned CT scan for bone and lung lesions is the hallmark staging approach for Follicular carcinoma, which spreads hematogenously to these sites. It is an iodine-avid differentiated cancer treated with RAI. The demographic fits.",
+      "against": "The nodule is described as 'fixed and immobile.' Follicular carcinomas are typically well-encapsulated and mobile. Fixation suggests local invasion, which is more characteristic of Papillary carcinoma. Furthermore, FNA cannot definitively diagnose Follicular carcinoma (requires histologic evidence of capsular/vascular invasion), so a 'suspicious' cytology result is less specific for this type compared to Papillary."
+     },
+     {
+      "answer": "Medullary thyroid carcinoma",
+      "for": "Can present as a fixed nodule. Occurs in middle-aged women.",
+      "against": "Medullary carcinoma does not concentrate radioiodine, so planning RAI therapy is clinically inappropriate and ineffective. The workup would typically include serum calcitonin and CEA, which are not mentioned. The metastatic pattern (lymphatic first) does not match the bone/lung CT focus as well as Follicular, and the RAI plan rules it out."
+     }
+    ],
+    "what_changed": "Nothing"
+   }
+  },
+  {
+   "stage": "round3",
+   "doctor": "Doctor 1",
+   "model": "openai/gpt-oss-20b",
+   "data": {
+    "leading_answer": "Follicular thyroid carcinoma – initial hematogenous spread to bone and lung",
+    "changed_since_round1": "The CT scan specifically targeting bone and lung lesions is a discriminating fact that points to follicular carcinoma, which spreads hematogenously to these sites; fixation alone is not exclusive to papillary carcinoma.",
+    "not_settled": "The exact histologic subtype cannot be confirmed by FNA alone, and fixation could be due to either papillary or follicular invasion; thus the precise microscopic diagnosis remains uncertain until surgical pathology.",
+    "points_set_aside": [
+     {
+      "point": "Fixed, immobile nodule indicates papillary carcinoma",
+      "why": "The nodule being fixed is not exclusive to papillary carcinoma; follicular carcinoma can also become fixed if invasive, so this fact does not rule out follicular."
+     }
+    ],
+    "answer_settled": true,
+    "new_argument": "The CT scan for bone and lung metastases is a discriminating fact that favors follicular carcinoma, which characteristically spreads hematogenously to these sites.",
+    "reason": "The case explicitly states that a CT scan is planned to look for lesions in bones and lungs, a staging approach typical for follicular carcinoma. Combined with the iodine‑avid nature of the tumor (RAI planned) and the patient’s demographics, this makes follicular carcinoma the most likely diagnosis, with bone and lung as the initial metastatic sites."
+   }
+  },
+  {
+   "stage": "round3",
+   "doctor": "Doctor 2",
+   "model": "openai/gpt-oss-120b",
+   "data": {
+    "leading_answer": "Follicular thyroid carcinoma – hematogenous spread to bone and lung",
+    "changed_since_round1": "nothing",
+    "not_settled": "The significance of the fixed, immobile nodule (local invasion) remains ambiguous; it could also be seen in papillary carcinoma.",
+    "points_set_aside": [
+     {
+      "point": "Fixed, immobile nodule indicates papillary carcinoma",
+      "why": "The case specifically plans a CT scan to evaluate bone and lung lesions, which is characteristic of the hematogenous spread pattern of follicular carcinoma, not the typical lymphatic spread of papillary carcinoma."
+     },
+     {
+      "point": "CT for bone and lung is routine staging for any differentiated thyroid cancer",
+      "why": "The wording emphasizes looking for lesions in bone and lung rather than cervical nodes, suggesting a targeted search for distant hematogenous metastases, which points toward follicular carcinoma."
+     }
+    ],
+    "answer_settled": true,
+    "new_argument": "The explicit plan to perform a CT scan of bone and lung for metastases highlights anticipation of hematogenous spread, a hallmark of follicular carcinoma, outweighing the fixation clue.",
+    "reason": "Follicular carcinoma is an iodine‑avid differentiated thyroid cancer treated with near‑total thyroidectomy and radioiodine. Its hallmark is hematogenous dissemination to bone and lung, which explains the specific CT staging. While fixation can occur in papillary carcinoma, the targeted distant‑site imaging makes follicular carcinoma the more likely diagnosis in this context."
+   }
+  },
+  {
+   "stage": "round3",
+   "doctor": "Doctor 3",
+   "model": "qwen/qwen3.8-27b",
+   "data": {
+    "leading_answer": "Follicular thyroid carcinoma; hematogenous spread to lungs and bones",
+    "changed_since_round1": "I shifted from Papillary to Follicular carcinoma. In Round 1, I prioritized the 'fixed' nodule as a sign of Papillary carcinoma's local invasion. However, upon re-evaluation and cross-examination, I recognized that the specific clinical plan—CT scan for bone and lung lesions—is the hallmark staging strategy for Follicular carcinoma, which spreads hematogenously. Papillary carcinoma primarily spreads via lymphatics to cervical nodes, so a staging plan focused on distant bone/lung sites (rather than cervical nodes) is clinically inconsistent with Papillary carcinoma as the leading diagnosis. The 'fixed' nature of the nodule, while suggestive of invasion, is less specific than the distinct metastatic pattern implied by the workup. Furthermore, FNA cytology cannot diagnose Follicular carcinoma (requires histology for capsular/vascular invasion), so 'suspicion of neoplasia' is a non-specific finding that allows for the more specific staging clue to drive the diagnosis.",
+    "not_settled": "The exact histologic subtype (e.g., classic vs. tall cell papillary) is not determined, but the distinction between Papillary and Follicular is the key decision point. The 'fixed' nodule is a conflicting feature, as Follicular is typically encapsulated, but advanced or invasive Follicular can become fixed. The absence of cervical lymphadenopathy in the description supports the hematogenous (Follicular) pattern over the lymphatic (Papillary) pattern.",
+    "points_set_aside": [
+     {
+      "point": "Papillary carcinoma is the most likely diagnosis due to the 'fixed' nodule and higher prevalence.",
+      "why": "The specific staging plan (CT for bone and lung) is inconsistent with Papillary carcinoma's primary lymphatic spread to cervical nodes. In a real clinical scenario, if Papillary were the leading concern, the workup would prioritize cervical node imaging (e.g., neck ultrasound or CT with contrast focusing on nodes), not distant bone/lung screening as the primary staging modality. The 'fixed' nature is a non-specific sign of local invasion that can occur in any invasive thyroid cancer, including Follicular, and does not outweigh the specific metastatic pattern indicated by the planned imaging."
+     },
+     {
+      "point": "Medullary thyroid carcinoma is a possibility.",
+      "why": "The planned radioiodine therapy rules out Medullary carcinoma, as it does not concentrate iodine. Additionally, the workup lacks calcitonin/CEA testing, which is standard for Medullary carcinoma."
+     }
+    ],
+    "answer_settled": true,
+    "new_argument": "The specific staging strategy (CT for bone and lung) is a decisive clinical clue that aligns with the hematogenous metastatic pattern of Follicular carcinoma, whereas Papillary carcinoma's lymphatic spread to cervical nodes would necessitate a different imaging focus. This specific workup detail outweighs the general prevalence of Papillary carcinoma and the non-specific finding of a fixed nodule.",
+    "reason": "The case presents a 48-year-old woman with a thyroid nodule. The key differentiating factor is the planned CT scan for bone and lung lesions. This is the classic staging approach for Follicular thyroid carcinoma, which spreads hematogenously to these sites. Papillary thyroid carcinoma, while more common, spreads primarily via lymphatics to cervical nodes, so its staging would focus on the neck. The 'fixed' nodule is a sign of local invasion, which can occur in both, but the specific distant metastatic workup strongly favors Follicular carcinoma. Medullary carcinoma is excluded by the planned radioiodine therapy."
+   }
+  },
+  {
+   "stage": "summary",
+   "doctor": "Note-taker",
+   "model": "openai/gpt-oss-120b",
+   "data": {
+    "agreed": [
+     "The tumor is an iodine‑avid differentiated thyroid carcinoma, as evidenced by the planned radioiodine therapy.",
+     "Medullary carcinoma is unlikely because it does not concentrate radioiodine and would require calcitonin/CEA testing.",
+     "The most likely tumor type, as settled by all three physicians in round 3, is follicular thyroid carcinoma.",
+     "The initial route/site of metastasis for follicular carcinoma is hematogenous spread to bone and lung."
+    ],
+    "disagreed": [
+     "Whether a fixed, immobile thyroid nodule specifically indicates papillary carcinoma (some physicians argued it does, others said it is non‑specific).",
+     "Whether the CT scan ordered specifically to look for bone and lung lesions is a discriminating clue that points to follicular carcinoma (some physicians said yes, others said it could be routine staging for any differentiated cancer).",
+     "Whether papillary carcinoma should be considered the most likely diagnosis based on its higher prevalence and the fixation finding versus follicular carcinoma based on the imaging plan.",
+     "Whether the initial metastatic pathway is lymphatic spread to cervical lymph nodes (papillary) or hematogenous spread to bone and lung (follicular)."
+    ],
+    "flagged_but_dismissed": [
+     "Fixed, immobile nodule indicates papillary carcinoma - ruled out because fixation is not exclusive to papillary carcinoma; follicular carcinoma can also become fixed when invasive (raised by: Doctor 1, Doctor 2, Doctor 3).",
+     "CT scan specifically targeting bone and lung lesions suggests follicular carcinoma’s hematogenous spread - dismissed by some as merely routine staging for any differentiated thyroid cancer, not a disease‑specific clue (raised by: Doctor 1, Doctor 2, Doctor 3)."
+    ],
+    "what_would_make_all_wrong": "If the CT scan is simply routine staging and the fixed nodule reflects the typical presentation of papillary carcinoma with early cervical lymph‑node involvement, then the most likely tumor would be papillary thyroid carcinoma with lymphatic spread, making the follicular‑hematogenous conclusion incorrect.",
+    "check_yourself": [
+     "Confirm whether the CT scan is being performed as routine staging for all differentiated thyroid cancers or specifically because distant bone/lung metastases are suspected.",
+     "Determine if there is any clinical or imaging evidence of cervical lymphadenopathy, which would favor papillary carcinoma.",
+     "Review the fine‑needle aspiration report for nuclear features characteristic of papillary carcinoma versus a non‑specific ‘suspicious for neoplasia’ result.",
+     "Assess the true mobility of the nodule on physical exam and whether fixation is due to extrathyroidal extension or simply a firm encapsulated mass.",
+     "Verify iodine avidity (e.g., uptake scan) to ensure radioiodine therapy is appropriate.",
+     "Consider serum calcitonin and CEA levels to definitively exclude medullary carcinoma."
+    ],
+    "bottom_line": "All three physicians ultimately agreed that the case most likely represents follicular thyroid carcinoma with hematogenous spread to bone and lung, based chiefly on the targeted CT staging and the use of radioiodine therapy. However, earlier rounds revealed disagreement over the significance of a fixed nodule and whether the imaging plan was disease‑specific or routine, leaving uncertainty about local invasion signs and the presence of cervical lymph‑node disease. Further clinical and pathological data are needed to resolve these ambiguities."
+   }
+  }
+ ],
+ "summary": {
+  "agreed": [
+   "The tumor is an iodine‑avid differentiated thyroid carcinoma, as evidenced by the planned radioiodine therapy.",
+   "Medullary carcinoma is unlikely because it does not concentrate radioiodine and would require calcitonin/CEA testing.",
+   "The most likely tumor type, as settled by all three physicians in round 3, is follicular thyroid carcinoma.",
+   "The initial route/site of metastasis for follicular carcinoma is hematogenous spread to bone and lung."
+  ],
+  "disagreed": [
+   "Whether a fixed, immobile thyroid nodule specifically indicates papillary carcinoma (some physicians argued it does, others said it is non‑specific).",
+   "Whether the CT scan ordered specifically to look for bone and lung lesions is a discriminating clue that points to follicular carcinoma (some physicians said yes, others said it could be routine staging for any differentiated cancer).",
+   "Whether papillary carcinoma should be considered the most likely diagnosis based on its higher prevalence and the fixation finding versus follicular carcinoma based on the imaging plan.",
+   "Whether the initial metastatic pathway is lymphatic spread to cervical lymph nodes (papillary) or hematogenous spread to bone and lung (follicular)."
+  ],
+  "flagged_but_dismissed": [
+   "Fixed, immobile nodule indicates papillary carcinoma - ruled out because fixation is not exclusive to papillary carcinoma; follicular carcinoma can also become fixed when invasive (raised by: Doctor 1, Doctor 2, Doctor 3).",
+   "CT scan specifically targeting bone and lung lesions suggests follicular carcinoma’s hematogenous spread - dismissed by some as merely routine staging for any differentiated thyroid cancer, not a disease‑specific clue (raised by: Doctor 1, Doctor 2, Doctor 3)."
+  ],
+  "what_would_make_all_wrong": "If the CT scan is simply routine staging and the fixed nodule reflects the typical presentation of papillary carcinoma with early cervical lymph‑node involvement, then the most likely tumor would be papillary thyroid carcinoma with lymphatic spread, making the follicular‑hematogenous conclusion incorrect.",
+  "check_yourself": [
+   "Confirm whether the CT scan is being performed as routine staging for all differentiated thyroid cancers or specifically because distant bone/lung metastases are suspected.",
+   "Determine if there is any clinical or imaging evidence of cervical lymphadenopathy, which would favor papillary carcinoma.",
+   "Review the fine‑needle aspiration report for nuclear features characteristic of papillary carcinoma versus a non‑specific ‘suspicious for neoplasia’ result.",
+   "Assess the true mobility of the nodule on physical exam and whether fixation is due to extrathyroidal extension or simply a firm encapsulated mass.",
+   "Verify iodine avidity (e.g., uptake scan) to ensure radioiodine therapy is appropriate.",
+   "Consider serum calcitonin and CEA levels to definitively exclude medullary carcinoma."
+  ],
+  "bottom_line": "All three physicians ultimately agreed that the case most likely represents follicular thyroid carcinoma with hematogenous spread to bone and lung, based chiefly on the targeted CT staging and the use of radioiodine therapy. However, earlier rounds revealed disagreement over the significance of a fixed nodule and whether the imaging plan was disease‑specific or routine, leaving uncertainty about local invasion signs and the presence of cervical lymph‑node disease. Further clinical and pathological data are needed to resolve these ambiguities."
+ }
+}
